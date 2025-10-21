@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📊 OpenViz — CSV Data Visualizer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #f5f6fa;
+    }
+    h1 { color: #2f3640; }
+    input[type="file"] {
+      margin: 15px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    canvas {
+      max-width: 700px;
+      margin-top: 30px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>📊 OpenViz — Simple CSV Visualizer</h1>
+  <p>Upload a CSV file with two columns: <b>Label, Value</b></p>
+  <input type="file" id="fileInput" accept=".csv">
+  <canvas id="chartCanvas"></canvas>
+
+  <script>
+    const input = document.getElementById("fileInput");
+    const ctx = document.getElementById("chartCanvas");
+
+    input.addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const csv = event.target.result.split("\n").map(r => r.split(","));
+        const labels = csv.slice(1).map(r => r[0]);
+        const data = csv.slice(1).map(r => parseFloat(r[1]));
+
+        if (window.myChart) window.myChart.destroy();
+
+        window.myChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [{
+              label: "Values",
+              data: data,
+              backgroundColor: "rgba(52, 152, 219, 0.7)",
+              borderColor: "rgba(41, 128, 185, 1)",
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: { beginAtZero: true }
+            },
+            plugins: {
+              legend: { display: true, position: "top" },
+              title: { display: true, text: "CSV Data Visualization" }
+            }
+          }
+        });
+      };
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>
